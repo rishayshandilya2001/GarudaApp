@@ -1250,7 +1250,7 @@
           <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/>
           </svg>
-          <span>AIC Net : <strong style="color:#fff">ON</strong> <span class="net-sub">(All Checkposts Connected)</span></span>
+          <span>AIC Net : <strong id="netState" style="color:#fff">ON</strong> <span id="netSub" class="net-sub">(All Checkposts Connected)</span></span>
           <span class="live-dot"></span>
         </div>
 
@@ -1504,126 +1504,94 @@
       { id: 'casualty', label: 'Casualty / Repair', fullLabel: 'Battle Casualty / Under Repair', statusWord: 'Casualty', timeLabel: 'Reported / Out Time',   icon: 'wrench', isAlert: true }
     ];
 
-    const STORAGE_KEY = 'aic_cg18_dashboard_v3';
-
     // =========================================================================
-    // REALISTIC INITIAL DATASET
+    // STATE + SERVER API (the backend is the single source of truth)
     // =========================================================================
-    function createInitialDataset() {
-      const baseDate = '18 Dec 2026';
-      const named = [
-        { id: 'T-421', cg: 'CG 18', ct: 'CT Alpha',   tp: '1 TP', tc: 'Capt A. Singh',  driver: 'Hav R. Meena',   unit: '45 Mech', t: '23:04 h' },
-        { id: 'T-422', cg: 'CG 18', ct: 'CT Bravo',   tp: '1 TP', tc: 'Lt R. Kumar',    driver: 'Nk S. Jat',      unit: '45 Mech', t: '23:05 h' },
-        { id: 'T-423', cg: 'CG 43', ct: 'CT Charlie', tp: '2 TP', tc: 'Capt V. Thakur', driver: 'Hav M. Singh',   unit: '45 Mech', t: '23:06 h' },
-        { id: 'T-424', cg: 'CG 43', ct: 'CT Alpha',   tp: '2 TP', tc: 'Lt S. Yadav',    driver: 'Nk D. Gurjar',   unit: '45 Mech', t: '23:06 h' },
-        { id: 'T-425', cg: 'CG 43', ct: 'CT Bravo',   tp: '2 TP', tc: 'Capt P. Negi',   driver: 'Hav K. Rawat',   unit: '45 Mech', t: '23:07 h' },
-        { id: 'T-426', cg: 'CG 27', ct: 'CT Alpha',   tp: '3 TP', tc: 'Lt K. Jha',      driver: 'Nk B. Yadav',    unit: '45 Mech', t: '23:08 h' },
-        { id: 'T-427', cg: 'CG 27', ct: 'CT Charlie', tp: '3 TP', tc: 'Capt M. Rana',   driver: 'Hav P. Bisht',   unit: '45 Mech', t: '23:08 h' },
-        { id: 'T-428', cg: 'CG 18', ct: 'CT Charlie', tp: '1 TP', tc: 'Lt A. Dutta',    driver: 'Nk A. Sharma',   unit: '45 Mech', t: '23:09 h' }
-      ];
-
-      const cgs = ['CG 18', 'CG 43', 'CG 27'];
-      const cts = ['CT Alpha', 'CT Bravo', 'CT Charlie'];
-      const tps = ['1 TP', '2 TP', '3 TP'];
-      const commanders = [
-        'Capt R. Rathore', 'Lt N. Verma', 'Maj S. Gill', 'Lt D. Chauhan', 'Capt H. Rawat',
-        'Lt P. Joshi', 'Capt K. Nair', 'Lt A. Tiwari', 'Capt B. Bisht', 'Lt V. Pandey',
-        'Capt G. Sharma', 'Lt T. Mehta', 'Capt Y. Deshmukh', 'Lt J. Patil', 'Capt O. Reddy'
-      ];
-      const drivers = [
-        'Hav S. Chauhan', 'Nk R. Shekhawat', 'Sep V. Tomar', 'Hav D. Rajput', 'Nk P. Verma',
-        'Hav A. Solanki', 'Nk K. Yadav', 'Sep M. Rawat', 'Hav R. Bist', 'Nk H. Singh'
-      ];
-
-      const list = [];
-      for (let i = 0; i < 50; i++) {
-        const meta = i < named.length
-          ? named[i]
-          : {
-              id: `T-${421 + i}`,
-              cg: cgs[i % cgs.length],
-              ct: cts[(i + 1) % cts.length],
-              tp: tps[i % tps.length],
-              tc: commanders[i % commanders.length],
-              driver: drivers[i % drivers.length],
-              unit: i % 5 === 0 ? '42 Armd' : '45 Mech',
-              t: `23:${String(10 + (i % 5)).padStart(2, '0')} h`
-            };
-
-        const logs = {};
-        const spTime = `22:${String(40 + (i % 15)).padStart(2, '0')} h`;
-        const rvTime = `22:${String(50 + (i % 9)).padStart(2, '0')} h`;
-        logs.sp = { status: 'Crossed', time: `${baseDate}, ${spTime}`, shortTime: spTime };
-        logs.rv = { status: 'Crossed', time: `${baseDate}, ${rvTime}`, shortTime: rvTime };
-
-        let currentPos = 'rv';
-        let lastScan = `${rvTime} (RV Out)`;
-
-        if (i < 45) {
-          const lt = `23:${String(1 + (i % 4)).padStart(2, '0')} h`;
-          logs.lat1 = { status: 'Crossed', time: `${baseDate}, ${lt}`, shortTime: lt };
-          currentPos = 'lat1';
-          lastScan = `${lt} (Lat 1 Out)`;
-        }
-        if (i < 32) {
-          logs.avwa = { status: 'Entered', time: `${baseDate}, ${meta.t}`, shortTime: meta.t };
-          currentPos = 'avwa';
-          lastScan = `${meta.t} (AVWA In)`;
-        }
-        if (i >= 8 && i < 36) {
-          const l2 = `23:${String(10 + (i % 5)).padStart(2, '0')} h`;
-          logs.lat2 = { status: 'Crossed', time: `${baseDate}, ${l2}`, shortTime: l2 };
-          if (!logs.avwa) {
-            currentPos = 'lat2';
-            lastScan = `${l2} (Lat 2 Out)`;
-          }
-        }
-        if (i >= 18 && i < 50) {
-          const vt = `23:${String(12 + (i % 3)).padStart(2, '0')} h`;
-          logs.vsl = { status: 'Entered', time: `${baseDate}, ${vt}`, shortTime: vt };
-        }
-        if (i >= 30 && i < 50) {
-          const bt = `23:${String(14 + (i % 2)).padStart(2, '0')} h`;
-          logs.bcp = { status: 'Crossed', time: `${baseDate}, ${bt}`, shortTime: bt };
-        }
-
-        // Seed 3 vehicles in Battle Casualty / Under Repair for demonstration
-        if (meta.id === 'T-424' || meta.id === 'T-431' || meta.id === 'T-442') {
-          const ct = `23:18 h`;
-          logs.casualty = { status: 'Under Repair', time: `${baseDate}, ${ct}`, shortTime: ct, inTime: `${baseDate}, ${ct}` };
-          currentPos = 'casualty';
-          lastScan = `${ct} (Casualty / Repair IN)`;
-        }
-
-        list.push({ ...meta, currentPos, lastScan, logs });
-      }
-      return list;
-    }
-
-    // =========================================================================
-    // STATE MANAGEMENT
-    // =========================================================================
-    let vehicles = loadState();
+    let vehicles = [];
+    let serverVersion = null;
     let activeCheckpoint = 'avwa';
-    let selectedVehicleId = 'T-423';
+    let selectedVehicleId = null;
     let searchQuery = '';
     let scanDirection = 'IN';
     let html5QrCode = null;
     let isScanning = false;
+    let scanBusy = false;
+    let lastRejected = { key: '', at: 0 };
+    let authBlocked = false;
+    let promptingForCode = false;
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return createInitialDataset();
+    const CODE_KEY = 'aic_access_code';
+
+    function getStoredCode() {
+      try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; }
+    }
+    function storeCode(code) {
+      try { localStorage.setItem(CODE_KEY, code); } catch (e) {}
+    }
+    function clearStoredCode() {
+      try { localStorage.removeItem(CODE_KEY); } catch (e) {}
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(vehicles));
-      } catch (e) {}
+    async function api(path, opts = {}, retried = false) {
+      const headers = { 'Content-Type': 'application/json' };
+      const code = getStoredCode();
+      if (code) headers['x-access-code'] = code;
+
+      const res = await fetch(path, { ...opts, headers });
+
+      if (res.status === 401) {
+        clearStoredCode();
+        if (!retried && !promptingForCode) {
+          promptingForCode = true;
+          const entered = window.prompt('Access code daalo (AIC dashboard):');
+          promptingForCode = false;
+          if (entered && entered.trim()) {
+            storeCode(entered.trim());
+            return api(path, opts, true);
+          }
+        }
+        authBlocked = true;
+      }
+
+      let data = null;
+      try { data = await res.json(); } catch (e) {}
+      return { ok: res.ok, status: res.status, data };
     }
+
+    function setNet(online, text) {
+      const state = document.getElementById('netState');
+      const sub = document.getElementById('netSub');
+      const box = document.querySelector('.net-status');
+      if (!state || !sub || !box) return;
+      state.textContent = online ? 'ON' : 'OFFLINE';
+      sub.textContent = online ? '(All Checkposts Connected)' : (text || '(Server unreachable – retrying)');
+      box.style.color = online ? '' : 'var(--red-soft)';
+    }
+
+    function applyState(d) {
+      vehicles = d.vehicles || [];
+      serverVersion = d.version;
+      if (!selectedVehicleId || !vehicles.some(v => v.id === selectedVehicleId)) {
+        selectedVehicleId = vehicles.length ? vehicles[0].id : null;
+      }
+      renderAll();
+    }
+
+    async function refreshState(force = false) {
+      if (authBlocked) return;
+      try {
+        const q = (!force && serverVersion !== null) ? `?since=${serverVersion}` : '';
+        const r = await api('/api/state' + q);
+        if (authBlocked) { setNet(false, '(Access code needed – reload page)'); return; }
+        if (!r.ok || !r.data) throw new Error('state ' + r.status);
+        setNet(true);
+        if (r.data.unchanged) return;
+        applyState(r.data);
+      } catch (e) {
+        setNet(false);
+      }
+    }
+
 
     // =========================================================================
     // INLINE SVG ICONS
@@ -1667,7 +1635,7 @@
     function renderPipelineCards() {
       const grid = document.getElementById('pipelineGrid');
       grid.innerHTML = CHECKPOINTS.map(cp => {
-        const count = vehicles.filter(v => Boolean(v.logs[cp.id])).length;
+        const count = vehicles.filter(v => v.currentPos === cp.id).length;
         const active = cp.id === activeCheckpoint;
         const extraClass = cp.isAlert ? 'casualty-card' : '';
         return `
@@ -1692,7 +1660,7 @@
     function getFilteredList() {
       const q = searchQuery.trim().toLowerCase();
       return vehicles.filter(v => {
-        if (!v.logs[activeCheckpoint]) return false;
+        if (v.currentPos !== activeCheckpoint) return false;
         if (!q) return true;
         return (
           String(v.id).toLowerCase().includes(q) ||
@@ -1707,7 +1675,7 @@
 
     function renderTable() {
       const cp = CHECKPOINTS.find(c => c.id === activeCheckpoint);
-      const totalAtCp = vehicles.filter(v => Boolean(v.logs[activeCheckpoint])).length;
+      const totalAtCp = vehicles.filter(v => v.currentPos === activeCheckpoint).length;
       const list = getFilteredList();
 
       const accentClass = cp.isAlert ? 'red' : 'gold';
@@ -1720,7 +1688,9 @@
         tbody.innerHTML = `
           <tr>
             <td colspan="8" class="text-center" style="padding:36px 12px; color:var(--text-muted);">
-              No vehicles found matching "${escapeHtml(searchQuery)}" at <strong>${cp.fullLabel}</strong>.
+              ${searchQuery.trim()
+                ? `No vehicles found matching "${escapeHtml(searchQuery)}" at <strong>${cp.fullLabel}</strong>.`
+                : `No tanks are currently at <strong>${cp.fullLabel}</strong>.`}
             </td>
           </tr>
         `;
@@ -1754,9 +1724,23 @@
 
     function renderDetailsPanel() {
       const v = vehicles.find(x => x.id === selectedVehicleId) || vehicles[0];
-      if (!v) return;
+      if (!v) {
+        document.getElementById('detailTitle').innerHTML = 'Tank / ICV Details';
+        document.getElementById('detailTankTag').textContent = 'NO DATA';
+        document.getElementById('logHeader').innerHTML = 'Checkpoint Time Log';
+        document.getElementById('detailSpecs').innerHTML =
+          '<span class="spec-label">Status</span><span class="spec-sep">:</span><span class="spec-val">No tank scanned yet</span>';
+        document.getElementById('checkpointLogBody').innerHTML = CHECKPOINTS.map((cp, idx) => `
+          <tr>
+            <td class="text-center mono" style="color:var(--text-muted);">${idx + 1}</td>
+            <td style="color:${cp.isAlert ? '#fecaca' : '#eaf2e9'};font-weight:500;">${cp.fullLabel}</td>
+            <td><span class="status-dash">&mdash;</span></td>
+            <td class="text-right mono" style="color:#5c7059;">&mdash;</td>
+          </tr>`).join('');
+        return;
+      }
 
-      const curCp = CHECKPOINTS.find(c => c.id === v.currentPos) || CHECKPOINTS[3];
+      const curCp = CHECKPOINTS.find(c => c.id === v.currentPos) || { label: 'In Transit', isAlert: false };
       document.getElementById('detailTitle').innerHTML =
         `Tank / ICV Details – <span class="gold">${escapeHtml(v.id)}</span>`;
       document.getElementById('detailTankTag').textContent =
@@ -1934,97 +1918,65 @@
       };
     }
 
-    function handleQrPayload(rawText) {
+    async function handleQrPayload(rawText) {
       const errBox = document.getElementById('scanError');
+      const showErr = (msg) => { errBox.textContent = msg; errBox.style.display = 'block'; };
       errBox.style.display = 'none';
 
       let payload;
       try {
         payload = JSON.parse(rawText);
       } catch (e) {
-        errBox.textContent = 'Invalid JSON QR payload. Expected format: {"ICV_NUMBER":"123123","DRIVER":"TEST","ICV_COMMANDER":"123","CG":"456","CT_PLATOON":"789"}';
-        errBox.style.display = 'block';
+        showErr('Invalid JSON QR payload. Expected format: {"ICV_NUMBER":"123123","DRIVER":"TEST","ICV_COMMANDER":"123","CG":"456","CT_PLATOON":"789"}');
+        return;
+      }
+
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+        showErr('QR payload must be a JSON object.');
         return;
       }
 
       const icvId = String(payload.ICV_NUMBER || payload.TANK_ID || '').trim();
       if (!icvId) {
-        errBox.textContent = 'QR payload is missing required field "ICV_NUMBER".';
-        errBox.style.display = 'block';
+        showErr('QR payload is missing required field "ICV_NUMBER".');
         return;
       }
 
       const cpId = document.getElementById('scanCheckpointSelect').value;
       const cpMeta = CHECKPOINTS.find(c => c.id === cpId) || CHECKPOINTS[3];
-      const now = getFormattedNow();
 
-      const cgVal = payload.CG ? `CG ${String(payload.CG).replace(/^CG\s*/i, '')}` : 'CG 18';
-      const ctVal = payload.CT_PLATOON ? String(payload.CT_PLATOON) : 'CT Alpha';
-      const cmdVal = payload.ICV_COMMANDER ? String(payload.ICV_COMMANDER) : 'Unknown';
-      const drvVal = payload.DRIVER ? String(payload.DRIVER) : 'Unknown';
+      // The camera reports the same QR many times per second: ignore overlapping
+      // requests and don't re-send a scan the server just rejected.
+      const key = `${icvId}|${cpId}|${scanDirection}`;
+      if (scanBusy) return;
+      if (key === lastRejected.key && Date.now() - lastRejected.at < 4000) return;
+      scanBusy = true;
 
-      const statusText = scanDirection === 'OUT'
-        ? (cpMeta.isAlert ? 'Cleared / Out' : 'Exited / Out')
-        : (cpMeta.isAlert ? 'Under Repair' : cpMeta.statusWord);
+      try {
+        const r = await api('/api/scan', {
+          method: 'POST',
+          body: JSON.stringify({ payload, checkpoint: cpId, direction: scanDirection })
+        });
 
-      let existing = vehicles.find(v => v.id === icvId);
-      if (existing) {
-        existing.cg = cgVal;
-        existing.ct = ctVal;
-        existing.tc = cmdVal;
-        existing.driver = drvVal;
-
-        const prevLog = existing.logs[cpId] || {};
-        if (scanDirection === 'OUT') {
-          existing.logs[cpId] = {
-            ...prevLog,
-            status: statusText,
-            time: prevLog.time || now.full,
-            shortTime: prevLog.shortTime || now.shortTime,
-            inTime: prevLog.inTime || prevLog.time || null,
-            inShortTime: prevLog.inShortTime || prevLog.shortTime || null,
-            outTime: now.full,
-            outShortTime: now.shortTime
-          };
-        } else {
-          existing.logs[cpId] = {
-            status: statusText,
-            time: now.full,
-            shortTime: now.shortTime,
-            inTime: now.full,
-            inShortTime: now.shortTime
-          };
+        if (!r.ok) {
+          lastRejected = { key, at: Date.now() };
+          showErr((r.data && r.data.error) || 'Scan failed. Please try again.');
+          return;
         }
-        existing.currentPos = cpId;
-        existing.lastScan = `${now.shortTime} (${cpMeta.label} ${scanDirection})`;
-      } else {
-        const logEntry = scanDirection === 'OUT'
-          ? { status: statusText, time: now.full, shortTime: now.shortTime, outTime: now.full, outShortTime: now.shortTime }
-          : { status: statusText, time: now.full, shortTime: now.shortTime, inTime: now.full, inShortTime: now.shortTime };
 
-        existing = {
-          id: icvId,
-          cg: cgVal,
-          ct: ctVal,
-          tp: '1 TP',
-          tc: cmdVal,
-          driver: drvVal,
-          unit: '45 Mech',
-          currentPos: cpId,
-          lastScan: `${now.shortTime} (${cpMeta.label} ${scanDirection})`,
-          logs: {
-            [cpId]: logEntry
-          }
-        };
-        vehicles.unshift(existing);
+        await refreshState(true);
+        activeCheckpoint = cpId;
+        selectedVehicleId = icvId;
+        closeScanModal();
+        renderAll();
+        showToast((r.data && r.data.message ? r.data.message : `${icvId} ${scanDirection} ${cpMeta.label}`) +
+                  (r.data && r.data.time ? ` at ${r.data.time.split(', ').pop()}` : ''));
+      } catch (e) {
+        lastRejected = { key, at: Date.now() };
+        showErr('Server unreachable. Scan NOT recorded – check network and scan again.');
+      } finally {
+        scanBusy = false;
       }
-
-      saveState();
-      activeCheckpoint = cpId;
-      selectedVehicleId = icvId;
-      closeScanModal();
-      renderAll();
-      showToast(`Scanned ${scanDirection}: ${icvId} → ${cpMeta.label} at ${now.shortTime}`);
     }
 
     // =========================================================================
@@ -2095,6 +2047,14 @@
     updateClock();
     setInterval(updateClock, 10000);
     renderAll();
+
+    // Live sync: first full load, then cheap version checks every 3 seconds
+    // (all checkposts / devices see the same data).
+    refreshState(true);
+    setInterval(() => refreshState(false), 3000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) refreshState(false);
+    });
   </script>
 </body>
 </html>
