@@ -1,0 +1,2100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIC – ARMOURED INDUCTION CELL by CG 18</title>
+  <!-- html5-qrcode CDN for live camera QR scanning -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & RESET (Zero external CSS dependencies)
+       ===================================================================== */
+    :root {
+      --bg-deep: #060a06;
+      --bg-panel: #0c140c;
+      --bg-panel-header: #0f1a0f;
+      --bg-row-hover: #162615;
+      --border-green: #2c4a27;
+      --border-green-bright: #4f8046;
+      --border-subtle: #1d301b;
+      --gold: #f5c518;
+      --gold-bright: #ffe047;
+      --gold-dark: #c99a08;
+      --green-live: #4ade80;
+      --green-badge: #22c55e;
+      --blue-p: #2563eb;
+      --red-alert: #dc2626;
+      --red-soft: #f87171;
+      --text-main: #f3f7f2;
+      --text-muted: #9eb09b;
+      --text-dim: #6f826c;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(48, 86, 42, 0.24) 0%, transparent 58%),
+        linear-gradient(180deg, rgba(14, 24, 14, 0.72) 0%, rgba(6, 10, 6, 1) 100%);
+      color: var(--text-main);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #091009;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2f4f2b;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4e8047;
+    }
+
+    /* =====================================================================
+       HEADER & SUB-HEADER BAR
+       ===================================================================== */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background:
+        linear-gradient(90deg, rgba(6, 10, 6, 0.96) 0%, rgba(18, 30, 16, 0.92) 50%, rgba(6, 10, 6, 0.96) 100%),
+        repeating-linear-gradient(0deg, transparent, transparent 19px, rgba(60, 105, 54, 0.08) 20px),
+        repeating-linear-gradient(90deg, transparent, transparent 19px, rgba(60, 105, 54, 0.08) 20px);
+      border-bottom: 1px solid var(--border-green);
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      max-width: 1620px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    /* Left Emblem + Date/Time */
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .army-emblem {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+    }
+
+    .army-emblem svg {
+      width: 42px;
+      height: 42px;
+      filter: drop-shadow(0 0 8px rgba(245, 197, 24, 0.35));
+    }
+
+    .army-label {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .header-divider {
+      width: 1px;
+      height: 36px;
+      background: #365931;
+    }
+
+    .clock-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 12px;
+      color: #dbe6d9;
+      font-weight: 600;
+    }
+
+    .clock-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .clock-row svg {
+      width: 13px;
+      height: 13px;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Center Title */
+    .header-center {
+      flex: 1;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .main-title {
+      font-size: clamp(16px, 2vw, 26px);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      text-transform: uppercase;
+      line-height: 1.15;
+    }
+
+    .main-title .by-text {
+      text-transform: lowercase;
+      font-weight: 600;
+      color: #d6e2d4;
+      font-size: 0.85em;
+      margin: 0 2px;
+    }
+
+    .main-title .cg-gold {
+      color: var(--gold);
+      text-shadow: 0 0 12px rgba(245, 197, 24, 0.35);
+    }
+
+    /* Right Status & Scan Button */
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .net-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--green-live);
+      background: rgba(16, 36, 15, 0.8);
+      border: 1px solid #2d592b;
+      padding: 6px 11px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .net-status svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .net-status .net-sub {
+      color: #8ce9a8;
+      font-weight: 500;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green-live);
+      display: inline-block;
+      animation: pulseLive 2s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulseLive {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.75); }
+      50% { box-shadow: 0 0 0 6px rgba(74, 222, 128, 0); }
+    }
+
+    .btn-scan-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: 1px solid #fef08a;
+      background: linear-gradient(180deg, var(--gold-bright) 0%, #eab308 100%);
+      color: #090d09;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(245, 197, 24, 0.38);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-scan-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 0 22px rgba(245, 197, 24, 0.55);
+    }
+
+    .btn-scan-primary svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* =====================================================================
+       MAIN LAYOUT CONTAINER
+       ===================================================================== */
+    .main-container {
+      max-width: 1620px;
+      margin: 0 auto;
+      padding: 14px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* =====================================================================
+       8 INTERACTIVE CHECKPOINT PIPELINE CARDS
+       ===================================================================== */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .cp-card {
+      background: linear-gradient(180deg, rgba(19, 32, 18, 0.96) 0%, rgba(9, 15, 9, 0.98) 100%);
+      border: 1px solid #35582e;
+      border-radius: 11px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: inset 0 1px 0 rgba(140, 210, 125, 0.14), 0 4px 14px rgba(0, 0, 0, 0.4);
+      transition: all 0.2s ease;
+    }
+
+    .cp-card:hover {
+      border-color: #72a866;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(42, 108, 38, 0.3);
+    }
+
+    .cp-card.active {
+      background: linear-gradient(180deg, rgba(40, 42, 13, 0.96) 0%, rgba(15, 19, 7, 0.98) 100%);
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 20px rgba(245, 197, 24, 0.36), inset 0 1px 0 rgba(245, 197, 24, 0.32);
+    }
+
+    /* Casualty / Repair card styling */
+    .cp-card.casualty-card {
+      background: linear-gradient(180deg, rgba(42, 16, 16, 0.95) 0%, rgba(18, 9, 9, 0.98) 100%);
+      border-color: #7f2d2d;
+    }
+
+    .cp-card.casualty-card:hover {
+      border-color: #ef4444;
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.28);
+    }
+
+    .cp-card.casualty-card.active {
+      background: linear-gradient(180deg, rgba(64, 18, 18, 0.98) 0%, rgba(28, 10, 10, 0.98) 100%);
+      border: 2px solid #ef4444;
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.4), inset 0 1px 0 rgba(252, 165, 165, 0.28);
+    }
+
+    .cp-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f0f5ef;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cp-card.active .cp-card-top {
+      color: #ffffff;
+    }
+
+    .cp-card.casualty-card .cp-card-top {
+      color: #fecaca;
+    }
+
+    .cp-park-badge {
+      width: 19px;
+      height: 19px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      background: #e2ece0;
+      color: #091009;
+      flex-shrink: 0;
+    }
+
+    .cp-card.active .cp-park-badge {
+      background: var(--gold);
+      color: #090d09;
+    }
+
+    .cp-card-mid {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 2px 0;
+    }
+
+    .cp-count {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+      color: #ffffff;
+    }
+
+    .cp-card.casualty-card .cp-count {
+      color: #fca5a5;
+    }
+
+    .cp-btn {
+      width: 100%;
+      padding: 6px 6px;
+      border-radius: 6px;
+      border: 1px solid #3d6336;
+      background: linear-gradient(180deg, #1b2c19 0%, #0f190e 100%);
+      color: #e4eee2;
+      font-size: 10.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.16s ease;
+    }
+
+    .cp-card.active .cp-btn {
+      background: linear-gradient(180deg, var(--gold-bright) 0%, #eab308 100%);
+      border-color: #fef08a;
+      color: #090d09;
+      font-weight: 800;
+      box-shadow: 0 0 12px rgba(245, 197, 24, 0.42);
+    }
+
+    .cp-card.casualty-card .cp-btn {
+      border-color: #7f2d2d;
+      background: linear-gradient(180deg, #331616 0%, #1d0d0d 100%);
+      color: #fecaca;
+    }
+
+    .cp-card.casualty-card.active .cp-btn {
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+      border-color: #fecaca;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.45);
+    }
+
+    /* =====================================================================
+       SPLIT VIEW (LEFT TABLE + RIGHT DETAILS)
+       ===================================================================== */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.42fr 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .tac-panel {
+      background: linear-gradient(180deg, rgba(16, 27, 16, 0.94) 0%, rgba(9, 15, 9, 0.97) 100%);
+      border: 1px solid var(--border-green);
+      border-radius: 12px;
+      box-shadow: inset 0 1px 0 rgba(120, 180, 110, 0.12), 0 8px 24px rgba(0, 0, 0, 0.48);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .panel-header {
+      padding: 10px 14px;
+      background: var(--bg-panel-header);
+      border-bottom: 1px solid #264122;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      border: 1px solid #3c6036;
+      background: #172716;
+      color: #9de095;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: #20341e;
+    }
+
+    .panel-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .panel-title .gold {
+      color: var(--gold);
+    }
+
+    .panel-title .red {
+      color: var(--red-soft);
+    }
+
+    .panel-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      width: 240px;
+      max-width: 100%;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: #8ea38b;
+      pointer-events: none;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 6px 10px 6px 30px;
+      border-radius: 7px;
+      border: 1px solid #34542e;
+      background: #070d07;
+      color: #ffffff;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-box input::placeholder {
+      color: #7c9079;
+    }
+
+    .search-box input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(245, 197, 24, 0.2);
+    }
+
+    .btn-subtle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid #3c6036;
+      background: linear-gradient(180deg, #1b2c19 0%, #101b0f 100%);
+      color: #e4eee2;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-subtle:hover {
+      border-color: #76b269;
+      background: linear-gradient(180deg, #253d22 0%, #152414 100%);
+    }
+
+    /* Data Table */
+    .table-scroll {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 520px;
+      flex: 1;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .main-table {
+      min-width: 720px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #101c0f;
+      border-bottom: 1px solid #2d4c28;
+      padding: 9px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #d6e4d4;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: background 0.14s ease;
+      font-size: 13px;
+      color: #e2ece0;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-row-hover);
+    }
+
+    tbody tr.selected {
+      background: linear-gradient(90deg, rgba(168, 136, 14, 0.36) 0%, rgba(112, 92, 12, 0.22) 60%, rgba(36, 32, 10, 0.14) 100%);
+      box-shadow: inset 0 1px 0 rgba(245, 197, 24, 0.55), inset 0 -1px 0 rgba(245, 197, 24, 0.4);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    tbody td {
+      padding: 9px 10px;
+      white-space: nowrap;
+    }
+
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+
+    .selected-arrow {
+      color: var(--gold);
+      font-weight: 900;
+      margin-right: 4px;
+    }
+
+    .id-cell {
+      font-family: var(--font-mono);
+      color: #9fe096;
+      font-weight: 600;
+    }
+
+    tbody tr.selected .id-cell {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    .panel-footer {
+      padding: 8px 14px;
+      background: #091109;
+      border-top: 1px solid #21361e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      gap: 8px;
+    }
+
+    /* =====================================================================
+       RIGHT PANEL: TANK / ICV DETAILS & TIME LOG
+       ===================================================================== */
+    .details-top-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.25fr;
+      gap: 14px;
+      padding: 14px;
+      border-bottom: 1px solid #22381f;
+      background: rgba(9, 16, 9, 0.85);
+      align-items: center;
+    }
+
+    .tank-visual-card {
+      border: 1px solid #304f2b;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #1b2d1a 0%, #121d12 58%, #0a100a 100%);
+      padding: 14px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      min-height: 158px;
+    }
+
+    .tank-visual-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(116, 168, 108, 0.25) 1px, transparent 1px);
+      background-size: 12px 12px;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .tank-visual-card svg {
+      width: 100%;
+      max-width: 195px;
+      height: auto;
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.7));
+    }
+
+    .tank-tag {
+      position: relative;
+      z-index: 1;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #9de095;
+      text-transform: uppercase;
+    }
+
+    .specs-list {
+      display: grid;
+      grid-template-columns: 122px 10px 1fr;
+      row-gap: 7px;
+      font-size: 12.5px;
+      align-items: center;
+    }
+
+    .spec-label {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .spec-sep {
+      color: #556b52;
+    }
+
+    .spec-val {
+      color: #ffffff;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pos-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(245, 197, 24, 0.14);
+      border: 1px solid rgba(245, 197, 24, 0.48);
+      color: var(--gold);
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .pos-badge.casualty {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.65);
+      color: #fca5a5;
+    }
+
+    .pos-badge .p-box {
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+      background: var(--blue-p);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pos-badge.casualty .p-box {
+      background: var(--red-alert);
+    }
+
+    .log-subheader {
+      padding: 8px 14px;
+      background: #0e180d;
+      border-bottom: 1px solid #253f21;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .log-subheader svg {
+      width: 15px;
+      height: 15px;
+      color: var(--gold);
+    }
+
+    .status-ok {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--green-live);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .status-out {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #fbbf24;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .status-casualty {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #fca5a5;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .check-circle {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--green-badge);
+      color: #051105;
+      font-size: 10px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .check-circle.out-c {
+      background: #f59e0b;
+      color: #090d09;
+    }
+
+    .check-circle.cas-c {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .status-dash {
+      color: #5c7059;
+      font-weight: 700;
+      padding-left: 6px;
+    }
+
+    /* =====================================================================
+       SCAN MODAL (CHECKPOINT + IN/OUT TOGGLE + QR SCANNER)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 490px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #111e10 0%, #091009 100%);
+      border: 1.5px solid rgba(245, 197, 24, 0.65);
+      box-shadow: 0 0 40px rgba(245, 197, 24, 0.22), 0 18px 48px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 12px 16px;
+      background: #132112;
+      border-bottom: 1px solid #2e4d29;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #9cb099;
+      border-radius: 6px;
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      transition: all 0.15s ease;
+    }
+
+    .modal-close:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .modal-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .control-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 7px;
+    }
+
+    .control-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #3c6236;
+      background: #070d07;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .control-select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(245, 197, 24, 0.25);
+    }
+
+    /* IN / OUT Toggle Buttons */
+    .direction-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .dir-btn {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #2f4f2b;
+      background: #091209;
+      color: #b5c7b2;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+
+    .dir-btn:hover {
+      border-color: #6b9e63;
+      color: #ffffff;
+    }
+
+    .dir-btn.active-in {
+      border-color: #4ade80;
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      box-shadow: 0 0 14px rgba(74, 222, 128, 0.24);
+    }
+
+    .dir-btn.active-out {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.28);
+    }
+
+    .qr-box {
+      border: 1px solid #33542e;
+      border-radius: 10px;
+      background: #070c07;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #qr-reader {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #040804;
+      min-height: 170px;
+      border: 1px dashed #3c6236;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #7c9479;
+      font-size: 12.5px;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .cam-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-cam {
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-cam-start {
+      border: 1px solid #4ade80;
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+    }
+
+    .btn-cam-start:hover {
+      background: rgba(34, 197, 94, 0.28);
+    }
+
+    .btn-cam-stop {
+      border: 1px solid #6b7280;
+      background: rgba(107, 114, 128, 0.15);
+      color: #d1d5db;
+    }
+
+    .btn-cam-stop:hover {
+      background: rgba(107, 114, 128, 0.28);
+    }
+
+    .json-paste-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 8px;
+      border-top: 1px solid #1f331c;
+    }
+
+    .json-paste-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .json-input {
+      width: 100%;
+      min-height: 60px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid #33542e;
+      background: #0b130b;
+      color: #d4f7cf;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .json-input:focus {
+      border-color: var(--gold);
+    }
+
+    .btn-process-qr {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid #fef08a;
+      background: linear-gradient(180deg, var(--gold-bright) 0%, #eab308 100%);
+      color: #090d09;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(245, 197, 24, 0.35);
+      transition: filter 0.15s ease;
+    }
+
+    .btn-process-qr:hover {
+      filter: brightness(1.06);
+    }
+
+    .scan-error {
+      font-size: 11.5px;
+      color: #fca5a5;
+      background: rgba(127, 29, 29, 0.28);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 6px;
+      padding: 6px 9px;
+      display: none;
+    }
+
+    /* =====================================================================
+       TOAST NOTIFICATION
+       ===================================================================== */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 9px;
+      background: #0f210e;
+      border: 1px solid var(--green-live);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 0 24px rgba(74, 222, 128, 0.32);
+    }
+
+    .toast.show {
+      display: flex;
+      animation: fadeUp 0.22s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================================
+       RESPONSIVE BREAKPOINTS
+       ===================================================================== */
+    @media (max-width: 1420px) {
+      .pipeline-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .header-inner {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .header-center {
+        order: -1;
+        width: 100%;
+        flex: none;
+      }
+      .net-status .net-sub {
+        display: none;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .pipeline-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .details-top-grid {
+        grid-template-columns: 1fr;
+      }
+      .header-divider {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       HEADER BAR
+       ===================================================================== -->
+  <header class="top-header">
+    <div class="header-inner">
+      
+      <!-- Left: Indian Army Emblem + Live Date & Time -->
+      <div class="header-left">
+        <div class="army-emblem">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M27 12C27 9.2 29.2 7 32 7C34.8 7 37 9.2 37 12V16H27V12Z" fill="#f5c518"/>
+            <circle cx="32" cy="11" r="2" fill="#0b120a"/>
+            <path d="M16 49L47 18" stroke="#f5c518" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M48 49L17 18" stroke="#f5c518" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M19 42L24 47" stroke="#f5c518" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M45 42L40 47" stroke="#f5c518" stroke-width="2.8" stroke-linecap="round"/>
+            <circle cx="14.5" cy="50.5" r="2.2" fill="#f5c518"/>
+            <circle cx="49.5" cy="50.5" r="2.2" fill="#f5c518"/>
+            <circle cx="32" cy="33" r="6.5" fill="#132211" stroke="#f5c518" stroke-width="2"/>
+            <path d="M32 28.5L34.5 33L32 37.5L29.5 33L32 28.5Z" fill="#f5c518"/>
+          </svg>
+          <span class="army-label">INDIAN ARMY</span>
+        </div>
+
+        <div class="header-divider"></div>
+
+        <div class="clock-stack">
+          <div class="clock-row">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+            </svg>
+            <span id="liveDate">19 Dec 2026</span>
+          </div>
+          <div class="clock-row mono">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+            </svg>
+            <span id="liveTime">00:25 h</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Main Title -->
+      <div class="header-center">
+        <h1 class="main-title">
+          AIC – Armoured Induction Cell <span class="by-text">by</span> <span class="cg-gold">CG 18</span>
+        </h1>
+      </div>
+
+      <!-- Right: Network Status + Prominent Gold Scan Button -->
+      <div class="header-right">
+        <div class="net-status" title="All checkposts online and synced">
+          <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/>
+          </svg>
+          <span>AIC Net : <strong style="color:#fff">ON</strong> <span class="net-sub">(All Checkposts Connected)</span></span>
+          <span class="live-dot"></span>
+        </div>
+
+        <button class="btn-scan-primary" onclick="openScanModal()" type="button">
+          <svg fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
+            <path d="M7 12h10"/>
+          </svg>
+          SCAN VEHICLE IN / OUT
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN DASHBOARD BODY
+       ===================================================================== -->
+  <main class="main-container">
+    
+    <!-- 8 Interactive Checkpoint Pipeline Cards -->
+    <section aria-label="Checkpoint Pipeline">
+      <div id="pipelineGrid" class="pipeline-grid"></div>
+    </section>
+
+    <!-- Main Split View -->
+    <section class="split-grid">
+      
+      <!-- LEFT PANEL: Vehicle List Table -->
+      <div class="tac-panel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <button class="icon-btn" type="button" onclick="selectCheckpoint('avwa')" title="Back to Inside AVWA">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+              </svg>
+            </button>
+            <h2 class="panel-title" id="tableTitle">
+              Inside AVWA – Tank List <span class="gold">(32 Tanks)</span>
+            </h2>
+          </div>
+
+          <div class="panel-tools">
+            <div class="search-box">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+              </svg>
+              <input
+                type="text"
+                id="searchInput"
+                placeholder="Search (CG / CT / Tank ID / TC)"
+                oninput="handleSearch(this.value)"
+              />
+            </div>
+            <button class="btn-subtle" type="button" onclick="exportCSV()" title="Export active list to CSV">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+              </svg>
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="main-table">
+            <thead>
+              <tr>
+                <th class="text-center" style="width:62px;">S. No.</th>
+                <th>CG</th>
+                <th>CT / Platoon</th>
+                <th>TP / PL</th>
+                <th>Tank / ICV ID</th>
+                <th>Commander</th>
+                <th>Driver / Unit</th>
+                <th class="text-right" id="timeColHeader">Entry / Out Time</th>
+              </tr>
+            </thead>
+            <tbody id="vehicleTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel-footer">
+          <span id="tableCountSummary">Showing 0 vehicles</span>
+          <span>Click any row to inspect details &amp; checkpoint log</span>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL: Tank / ICV Details & Checkpoint Time Log -->
+      <div class="tac-panel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <svg width="24" height="14" viewBox="0 0 36 18" fill="none" aria-hidden="true">
+              <rect x="2" y="6" width="12" height="2" rx="1" fill="#9ed496"/>
+              <path d="M12 7L16 3H25L29 7H12Z" fill="#70a368"/>
+              <path d="M6 12L9 8H30L33 12V14H6V12Z" fill="#4f7c48"/>
+              <rect x="7" y="13" width="25" height="4" rx="2" fill="#2a4526" stroke="#85b87c" stroke-width="0.8"/>
+            </svg>
+            <h2 class="panel-title" id="detailTitle">
+              Tank / ICV Details – <span class="gold">T-423</span>
+            </h2>
+          </div>
+        </div>
+
+        <div class="details-top-grid">
+          <div class="tank-visual-card">
+            <svg viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <ellipse cx="110" cy="105" rx="88" ry="8" fill="rgba(0,0,0,0.58)"/>
+              <rect x="28" y="68" width="164" height="32" rx="10" fill="#182017" stroke="#536b4f" stroke-width="2"/>
+              <rect x="34" y="74" width="152" height="20" rx="6" fill="#0f150f"/>
+              <g fill="#3e543a" stroke="#769471" stroke-width="1.5">
+                <circle cx="48" cy="84" r="8"/><circle cx="72" cy="84" r="8"/><circle cx="96" cy="84" r="8"/>
+                <circle cx="120" cy="84" r="8"/><circle cx="144" cy="84" r="8"/><circle cx="168" cy="84" r="8"/>
+              </g>
+              <g fill="#1c271b">
+                <circle cx="48" cy="84" r="2.5"/><circle cx="72" cy="84" r="2.5"/><circle cx="96" cy="84" r="2.5"/>
+                <circle cx="120" cy="84" r="2.5"/><circle cx="144" cy="84" r="2.5"/><circle cx="168" cy="84" r="2.5"/>
+              </g>
+              <path d="M22 68L42 46H178L198 68V74H22V68Z" fill="#465e41" stroke="#85a67f" stroke-width="1.5"/>
+              <path d="M42 46H178L188 58H32L42 46Z" fill="#5c7856"/>
+              <rect x="46" y="60" width="22" height="9" rx="1" fill="#3a4f36" stroke="#73916e"/>
+              <rect x="74" y="60" width="22" height="9" rx="1" fill="#3a4f36" stroke="#73916e"/>
+              <rect x="102" y="60" width="22" height="9" rx="1" fill="#3a4f36" stroke="#73916e"/>
+              <rect x="130" y="60" width="22" height="9" rx="1" fill="#3a4f36" stroke="#73916e"/>
+              <rect x="158" y="60" width="22" height="9" rx="1" fill="#3a4f36" stroke="#73916e"/>
+              <path d="M68 46L82 24H142L156 46H68Z" fill="#54704f" stroke="#9ec297" stroke-width="1.5"/>
+              <rect x="86" y="18" width="20" height="6" rx="1.5" fill="#40573c" stroke="#82a37c"/>
+              <rect x="118" y="19" width="18" height="5" rx="1" fill="#40573c" stroke="#82a37c"/>
+              <path d="M138 30L208 18L209 23L138 36Z" fill="#6b8a65" stroke="#a6cca0" stroke-width="1"/>
+              <rect x="166" y="24" width="12" height="8" rx="1" transform="rotate(-10 166 24)" fill="#4a6346" stroke="#95bd8f"/>
+              <line x1="78" y1="24" x2="72" y2="5" stroke="#b6d4b0" stroke-width="1.3"/>
+              <circle cx="32" cy="63" r="2.2" fill="#f5c518"/>
+              <circle cx="188" cy="63" r="2.2" fill="#f5c518"/>
+            </svg>
+            <span class="tank-tag" id="detailTankTag">T-423 • INSIDE AVWA</span>
+          </div>
+
+          <div class="specs-list" id="detailSpecs"></div>
+        </div>
+
+        <div class="log-subheader">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+          </svg>
+          <span id="logHeader">Checkpoint Time Log – <span style="color:var(--gold)">T-423</span></span>
+        </div>
+
+        <div class="table-scroll" style="max-height: 310px;">
+          <table>
+            <thead>
+              <tr>
+                <th class="text-center" style="width:52px;">S. No.</th>
+                <th>Checkpoint</th>
+                <th>Status</th>
+                <th class="text-right">Date &amp; Time (IN / OUT)</th>
+              </tr>
+            </thead>
+            <tbody id="checkpointLogBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       "SCAN VEHICLE IN / OUT" MODAL (WITH CHECKPOINT, IN/OUT & QR SCANNER)
+       ===================================================================== -->
+  <div id="scanModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="scanModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" id="scanModalTitle">
+          <span class="live-dot" style="background:var(--gold);"></span>
+          Scan Vehicle IN / OUT
+        </div>
+        <button class="modal-close" type="button" onclick="closeScanModal()" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- CONTROL 1: Checkpoint / Section Dropdown -->
+        <div>
+          <label class="control-label" for="scanCheckpointSelect">1. Checkpoint / Section</label>
+          <select id="scanCheckpointSelect" class="control-select">
+            <option value="sp">Crossed SP</option>
+            <option value="rv">Crossed RV</option>
+            <option value="lat1">Lateral 1</option>
+            <option value="avwa" selected>Inside AVWA</option>
+            <option value="lat2">Lateral 2</option>
+            <option value="vsl">Inside VSL</option>
+            <option value="bcp">Crossed BCP</option>
+            <option value="casualty">Battle Casualty / Under Repair</option>
+          </select>
+        </div>
+
+        <!-- CONTROL 2: Scan Direction (IN / OUT) -->
+        <div>
+          <label class="control-label">2. Scan Section (IN / OUT)</label>
+          <div class="direction-toggle">
+            <button type="button" id="btnDirIn" class="dir-btn active-in" onclick="setScanDirection('IN')">
+              &#9650; IN (Entry)
+            </button>
+            <button type="button" id="btnDirOut" class="dir-btn" onclick="setScanDirection('OUT')">
+              &#9660; OUT (Exit)
+            </button>
+          </div>
+        </div>
+
+        <!-- CONTROL 3: Integrated QR Code Scanner -->
+        <div>
+          <label class="control-label">3. QR Code Scanner</label>
+          <div class="qr-box">
+            <div id="qr-reader">Camera stopped. Click "Start Camera" or paste QR JSON below.</div>
+
+            <div class="cam-actions">
+              <button type="button" class="btn-cam btn-cam-start" onclick="startQrScanner()">Start Camera</button>
+              <button type="button" class="btn-cam btn-cam-stop" onclick="stopQrScanner()">Stop Camera</button>
+            </div>
+
+            <div class="json-paste-wrap">
+              <span class="json-paste-label">Desktop Test / Paste QR JSON Payload:</span>
+              <textarea id="qrJsonInput" class="json-input" spellcheck="false">{"ICV_NUMBER":"123123","DRIVER":"TEST","ICV_COMMANDER":"123","CG":"456","CT_PLATOON":"789"}</textarea>
+              <div id="scanError" class="scan-error"></div>
+              <button type="button" id="btnProcessQr" class="btn-process-qr" onclick="processManualJson()">
+                Scan IN &amp; Log QR Payload
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" style="color:var(--green-live);flex-shrink:0;">
+      <path d="M20 6L9 17l-5-5"/>
+    </svg>
+    <span id="toastMsg">Scan recorded successfully.</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CHECKPOINT PIPELINE DEFINITIONS (Including Battle Casualty / Repair)
+    // =========================================================================
+    const CHECKPOINTS = [
+      { id: 'sp',       label: 'Crossed SP',      fullLabel: 'SP (Start Point)',                statusWord: 'Crossed',  timeLabel: 'Exit / Out Time (SP)',  icon: 'flag' },
+      { id: 'rv',       label: 'Crossed RV',      fullLabel: 'RV (Rendezvous)',                 statusWord: 'Crossed',  timeLabel: 'Cross Time (RV)',       icon: 'pin' },
+      { id: 'lat1',     label: 'Lateral 1',       fullLabel: 'Lateral 1',                       statusWord: 'Crossed',  timeLabel: 'Cross Time (Lat 1)',    icon: 'road' },
+      { id: 'avwa',     label: 'Inside AVWA',     fullLabel: 'AVWA (In / Out)',                 statusWord: 'Entered',  timeLabel: 'Entry / Out (AVWA)',    icon: 'park' },
+      { id: 'lat2',     label: 'Lateral 2',       fullLabel: 'Lateral 2',                       statusWord: 'Crossed',  timeLabel: 'Cross Time (Lat 2)',    icon: 'road' },
+      { id: 'vsl',      label: 'Inside VSL',      fullLabel: 'VSL (In / Out)',                  statusWord: 'Entered',  timeLabel: 'Entry / Out (VSL)',     icon: 'vsl' },
+      { id: 'bcp',      label: 'Crossed BCP',     fullLabel: 'BCP',                             statusWord: 'Crossed',  timeLabel: 'Cross Time (BCP)',      icon: 'bridge' },
+      { id: 'casualty', label: 'Casualty / Repair', fullLabel: 'Battle Casualty / Under Repair', statusWord: 'Casualty', timeLabel: 'Reported / Out Time',   icon: 'wrench', isAlert: true }
+    ];
+
+    const STORAGE_KEY = 'aic_cg18_dashboard_v3';
+
+    // =========================================================================
+    // REALISTIC INITIAL DATASET
+    // =========================================================================
+    function createInitialDataset() {
+      const baseDate = '18 Dec 2026';
+      const named = [
+        { id: 'T-421', cg: 'CG 18', ct: 'CT Alpha',   tp: '1 TP', tc: 'Capt A. Singh',  driver: 'Hav R. Meena',   unit: '45 Mech', t: '23:04 h' },
+        { id: 'T-422', cg: 'CG 18', ct: 'CT Bravo',   tp: '1 TP', tc: 'Lt R. Kumar',    driver: 'Nk S. Jat',      unit: '45 Mech', t: '23:05 h' },
+        { id: 'T-423', cg: 'CG 43', ct: 'CT Charlie', tp: '2 TP', tc: 'Capt V. Thakur', driver: 'Hav M. Singh',   unit: '45 Mech', t: '23:06 h' },
+        { id: 'T-424', cg: 'CG 43', ct: 'CT Alpha',   tp: '2 TP', tc: 'Lt S. Yadav',    driver: 'Nk D. Gurjar',   unit: '45 Mech', t: '23:06 h' },
+        { id: 'T-425', cg: 'CG 43', ct: 'CT Bravo',   tp: '2 TP', tc: 'Capt P. Negi',   driver: 'Hav K. Rawat',   unit: '45 Mech', t: '23:07 h' },
+        { id: 'T-426', cg: 'CG 27', ct: 'CT Alpha',   tp: '3 TP', tc: 'Lt K. Jha',      driver: 'Nk B. Yadav',    unit: '45 Mech', t: '23:08 h' },
+        { id: 'T-427', cg: 'CG 27', ct: 'CT Charlie', tp: '3 TP', tc: 'Capt M. Rana',   driver: 'Hav P. Bisht',   unit: '45 Mech', t: '23:08 h' },
+        { id: 'T-428', cg: 'CG 18', ct: 'CT Charlie', tp: '1 TP', tc: 'Lt A. Dutta',    driver: 'Nk A. Sharma',   unit: '45 Mech', t: '23:09 h' }
+      ];
+
+      const cgs = ['CG 18', 'CG 43', 'CG 27'];
+      const cts = ['CT Alpha', 'CT Bravo', 'CT Charlie'];
+      const tps = ['1 TP', '2 TP', '3 TP'];
+      const commanders = [
+        'Capt R. Rathore', 'Lt N. Verma', 'Maj S. Gill', 'Lt D. Chauhan', 'Capt H. Rawat',
+        'Lt P. Joshi', 'Capt K. Nair', 'Lt A. Tiwari', 'Capt B. Bisht', 'Lt V. Pandey',
+        'Capt G. Sharma', 'Lt T. Mehta', 'Capt Y. Deshmukh', 'Lt J. Patil', 'Capt O. Reddy'
+      ];
+      const drivers = [
+        'Hav S. Chauhan', 'Nk R. Shekhawat', 'Sep V. Tomar', 'Hav D. Rajput', 'Nk P. Verma',
+        'Hav A. Solanki', 'Nk K. Yadav', 'Sep M. Rawat', 'Hav R. Bist', 'Nk H. Singh'
+      ];
+
+      const list = [];
+      for (let i = 0; i < 50; i++) {
+        const meta = i < named.length
+          ? named[i]
+          : {
+              id: `T-${421 + i}`,
+              cg: cgs[i % cgs.length],
+              ct: cts[(i + 1) % cts.length],
+              tp: tps[i % tps.length],
+              tc: commanders[i % commanders.length],
+              driver: drivers[i % drivers.length],
+              unit: i % 5 === 0 ? '42 Armd' : '45 Mech',
+              t: `23:${String(10 + (i % 5)).padStart(2, '0')} h`
+            };
+
+        const logs = {};
+        const spTime = `22:${String(40 + (i % 15)).padStart(2, '0')} h`;
+        const rvTime = `22:${String(50 + (i % 9)).padStart(2, '0')} h`;
+        logs.sp = { status: 'Crossed', time: `${baseDate}, ${spTime}`, shortTime: spTime };
+        logs.rv = { status: 'Crossed', time: `${baseDate}, ${rvTime}`, shortTime: rvTime };
+
+        let currentPos = 'rv';
+        let lastScan = `${rvTime} (RV Out)`;
+
+        if (i < 45) {
+          const lt = `23:${String(1 + (i % 4)).padStart(2, '0')} h`;
+          logs.lat1 = { status: 'Crossed', time: `${baseDate}, ${lt}`, shortTime: lt };
+          currentPos = 'lat1';
+          lastScan = `${lt} (Lat 1 Out)`;
+        }
+        if (i < 32) {
+          logs.avwa = { status: 'Entered', time: `${baseDate}, ${meta.t}`, shortTime: meta.t };
+          currentPos = 'avwa';
+          lastScan = `${meta.t} (AVWA In)`;
+        }
+        if (i >= 8 && i < 36) {
+          const l2 = `23:${String(10 + (i % 5)).padStart(2, '0')} h`;
+          logs.lat2 = { status: 'Crossed', time: `${baseDate}, ${l2}`, shortTime: l2 };
+          if (!logs.avwa) {
+            currentPos = 'lat2';
+            lastScan = `${l2} (Lat 2 Out)`;
+          }
+        }
+        if (i >= 18 && i < 50) {
+          const vt = `23:${String(12 + (i % 3)).padStart(2, '0')} h`;
+          logs.vsl = { status: 'Entered', time: `${baseDate}, ${vt}`, shortTime: vt };
+        }
+        if (i >= 30 && i < 50) {
+          const bt = `23:${String(14 + (i % 2)).padStart(2, '0')} h`;
+          logs.bcp = { status: 'Crossed', time: `${baseDate}, ${bt}`, shortTime: bt };
+        }
+
+        // Seed 3 vehicles in Battle Casualty / Under Repair for demonstration
+        if (meta.id === 'T-424' || meta.id === 'T-431' || meta.id === 'T-442') {
+          const ct = `23:18 h`;
+          logs.casualty = { status: 'Under Repair', time: `${baseDate}, ${ct}`, shortTime: ct, inTime: `${baseDate}, ${ct}` };
+          currentPos = 'casualty';
+          lastScan = `${ct} (Casualty / Repair IN)`;
+        }
+
+        list.push({ ...meta, currentPos, lastScan, logs });
+      }
+      return list;
+    }
+
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    let vehicles = loadState();
+    let activeCheckpoint = 'avwa';
+    let selectedVehicleId = 'T-423';
+    let searchQuery = '';
+    let scanDirection = 'IN';
+    let html5QrCode = null;
+    let isScanning = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return createInitialDataset();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(vehicles));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // INLINE SVG ICONS
+    // =========================================================================
+    function getCheckpointIcon(type, isActive) {
+      const c = type === 'wrench' ? (isActive ? '#ffffff' : '#fca5a5') : (isActive ? '#f5c518' : '#e6f0e4');
+      switch (type) {
+        case 'flag':
+          return `<svg width="17" height="17" fill="none" stroke="${c}" stroke-width="2" viewBox="0 0 24 24"><path d="M4 21V4m0 1h12l-2 4 2 4H4"/></svg>`;
+        case 'pin':
+          return `<svg width="17" height="17" fill="none" stroke="${c}" stroke-width="2" viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>`;
+        case 'road':
+          return `<svg width="17" height="17" fill="none" stroke="${c}" stroke-width="2" viewBox="0 0 24 24"><path d="M7 20L10 4M17 20L14 4M12 7v2M12 12v2M12 17v2"/></svg>`;
+        case 'park':
+          return `<span class="cp-park-badge">P</span>`;
+        case 'vsl':
+          return `<svg width="17" height="17" fill="none" stroke="${c}" stroke-width="2" viewBox="0 0 24 24"><path d="M6 20L9 4M18 20L15 4M12 6v12M4 12h3M17 12h3"/></svg>`;
+        case 'bridge':
+          return `<svg width="17" height="17" fill="none" stroke="${c}" stroke-width="2" viewBox="0 0 24 24"><path d="M2 16h20M4 16a8 8 0 0 1 16 0M6 16v-3M10 16v-5M14 16v-5M18 16v-3"/></svg>`;
+        case 'wrench':
+          return `<svg width="17" height="17" fill="none" stroke="${c}" stroke-width="2" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`;
+        default:
+          return '';
+      }
+    }
+
+    function getMiniTankSvg(isActive, isAlert) {
+      const fill = isAlert ? '#fca5a5' : (isActive ? '#b9eaad' : '#9ed496');
+      const body = isAlert ? '#991b1b' : '#6b9f63';
+      return `<svg width="34" height="19" viewBox="0 0 42 20" fill="none" aria-hidden="true">
+        <rect x="2" y="7" width="14" height="2" rx="1" fill="${fill}"/>
+        <path d="M14 8L18 3H29L33 8H14Z" fill="${fill}"/>
+        <path d="M6 13L10 9H34L38 13V15H6V13Z" fill="${body}"/>
+        <rect x="7" y="14" width="30" height="4.5" rx="2.2" fill="#22381f" stroke="${fill}" stroke-width="0.9"/>
+      </svg>`;
+    }
+
+    // =========================================================================
+    // RENDER FUNCTIONS
+    // =========================================================================
+    function renderPipelineCards() {
+      const grid = document.getElementById('pipelineGrid');
+      grid.innerHTML = CHECKPOINTS.map(cp => {
+        const count = vehicles.filter(v => Boolean(v.logs[cp.id])).length;
+        const active = cp.id === activeCheckpoint;
+        const extraClass = cp.isAlert ? 'casualty-card' : '';
+        return `
+          <button type="button" class="cp-card ${extraClass} ${active ? 'active' : ''}" onclick="selectCheckpoint('${cp.id}')">
+            <div class="cp-card-top">
+              ${getCheckpointIcon(cp.icon, active)}
+              <span>${cp.label}</span>
+            </div>
+            <div class="cp-card-mid">
+              ${getMiniTankSvg(active, cp.isAlert)}
+              <span class="cp-count">${count}</span>
+            </div>
+            <div class="cp-btn">
+              <span>View List</span>
+              <span>&rsaquo;</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getFilteredList() {
+      const q = searchQuery.trim().toLowerCase();
+      return vehicles.filter(v => {
+        if (!v.logs[activeCheckpoint]) return false;
+        if (!q) return true;
+        return (
+          String(v.id).toLowerCase().includes(q) ||
+          String(v.cg).toLowerCase().includes(q) ||
+          String(v.ct).toLowerCase().includes(q) ||
+          String(v.tc).toLowerCase().includes(q) ||
+          String(v.driver || '').toLowerCase().includes(q) ||
+          String(v.unit || '').toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function renderTable() {
+      const cp = CHECKPOINTS.find(c => c.id === activeCheckpoint);
+      const totalAtCp = vehicles.filter(v => Boolean(v.logs[activeCheckpoint])).length;
+      const list = getFilteredList();
+
+      const accentClass = cp.isAlert ? 'red' : 'gold';
+      document.getElementById('tableTitle').innerHTML =
+        `${cp.fullLabel} – Tank List <span class="${accentClass}">(${totalAtCp} Tanks)</span>`;
+      document.getElementById('timeColHeader').textContent = cp.timeLabel;
+
+      const tbody = document.getElementById('vehicleTableBody');
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="text-center" style="padding:36px 12px; color:var(--text-muted);">
+              No vehicles found matching "${escapeHtml(searchQuery)}" at <strong>${cp.fullLabel}</strong>.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = list.map((v, idx) => {
+          const isSel = v.id === selectedVehicleId;
+          const log = v.logs[activeCheckpoint];
+          const timeVal = log?.outTime
+            ? `${log.shortTime} / OUT ${log.outShortTime || ''}`.trim()
+            : (log?.shortTime || '—');
+          return `
+            <tr class="${isSel ? 'selected' : ''}" onclick="selectVehicle('${escapeAttr(v.id)}')">
+              <td class="text-center mono">
+                ${isSel ? `<span class="selected-arrow">&rarr;</span>${idx + 1}` : idx + 1}
+              </td>
+              <td>${escapeHtml(v.cg)}</td>
+              <td>${escapeHtml(v.ct)}</td>
+              <td>${escapeHtml(v.tp)}</td>
+              <td class="id-cell">${escapeHtml(v.id)}</td>
+              <td>${escapeHtml(v.tc)}</td>
+              <td>${escapeHtml(v.driver || v.unit)}</td>
+              <td class="text-right mono">${escapeHtml(timeVal)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('tableCountSummary').textContent =
+        `Showing ${list.length} of ${totalAtCp} vehicles at ${cp.label}`;
+    }
+
+    function renderDetailsPanel() {
+      const v = vehicles.find(x => x.id === selectedVehicleId) || vehicles[0];
+      if (!v) return;
+
+      const curCp = CHECKPOINTS.find(c => c.id === v.currentPos) || CHECKPOINTS[3];
+      document.getElementById('detailTitle').innerHTML =
+        `Tank / ICV Details – <span class="gold">${escapeHtml(v.id)}</span>`;
+      document.getElementById('detailTankTag').textContent =
+        `${v.id} • ${curCp.label.toUpperCase()}`;
+      document.getElementById('logHeader').innerHTML =
+        `Checkpoint Time Log – <span style="color:var(--gold)">${escapeHtml(v.id)}</span>`;
+
+      const badgeClass = curCp.isAlert ? 'pos-badge casualty' : 'pos-badge';
+      const badgeIcon = curCp.isAlert ? '!' : 'P';
+
+      document.getElementById('detailSpecs').innerHTML = `
+        <span class="spec-label">Tank / ICV ID</span><span class="spec-sep">:</span><span class="spec-val mono">${escapeHtml(v.id)}</span>
+        <span class="spec-label">CG</span><span class="spec-sep">:</span><span class="spec-val">${escapeHtml(v.cg)}</span>
+        <span class="spec-label">CT / Platoon</span><span class="spec-sep">:</span><span class="spec-val">${escapeHtml(v.ct)}</span>
+        <span class="spec-label">TP / PL</span><span class="spec-sep">:</span><span class="spec-val">${escapeHtml(v.tp)}</span>
+        <span class="spec-label">Commander</span><span class="spec-sep">:</span><span class="spec-val">${escapeHtml(v.tc)}</span>
+        <span class="spec-label">Driver</span><span class="spec-sep">:</span><span class="spec-val">${escapeHtml(v.driver || '—')}</span>
+        <span class="spec-label">Unit</span><span class="spec-sep">:</span><span class="spec-val">${escapeHtml(v.unit)}</span>
+        <span class="spec-label">Current Position</span><span class="spec-sep">:</span>
+        <span class="spec-val"><span class="${badgeClass}"><span class="p-box">${badgeIcon}</span>${escapeHtml(curCp.label)}</span></span>
+        <span class="spec-label">Last Scan Time</span><span class="spec-sep">:</span><span class="spec-val mono" style="color:#86efac;">${escapeHtml(v.lastScan)}</span>
+      `;
+
+      document.getElementById('checkpointLogBody').innerHTML = CHECKPOINTS.map((cp, idx) => {
+        const log = v.logs[cp.id];
+        let statusHtml = `<span class="status-dash">&mdash;</span>`;
+        let timeHtml = `&mdash;`;
+
+        if (log) {
+          if (cp.isAlert && log.status !== 'Cleared / Out') {
+            statusHtml = `<span class="status-casualty"><span class="check-circle cas-c">!</span>${escapeHtml(log.status)}</span>`;
+          } else if (String(log.status).includes('Out') || String(log.status).includes('Exited') || log.outTime) {
+            statusHtml = `<span class="status-out"><span class="check-circle out-c">&#8645;</span>${escapeHtml(log.status)}</span>`;
+          } else {
+            statusHtml = `<span class="status-ok"><span class="check-circle">&#10003;</span>${escapeHtml(log.status)}</span>`;
+          }
+
+          if (log.inTime && log.outTime) {
+            timeHtml = `IN: ${escapeHtml(log.inShortTime || log.inTime)} | OUT: ${escapeHtml(log.outShortTime || log.outTime)}`;
+          } else {
+            timeHtml = escapeHtml(log.time);
+          }
+        }
+
+        return `
+          <tr>
+            <td class="text-center mono" style="color:var(--text-muted);">${idx + 1}</td>
+            <td style="color:${cp.isAlert ? '#fecaca' : '#eaf2e9'};font-weight:500;">${cp.fullLabel}</td>
+            <td>${statusHtml}</td>
+            <td class="text-right mono" style="color:${log ? '#e2ece0' : '#5c7059'};">${timeHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderPipelineCards();
+      renderTable();
+      renderDetailsPanel();
+    }
+
+    // =========================================================================
+    // INTERACTIONS
+    // =========================================================================
+    function selectCheckpoint(cpId) {
+      activeCheckpoint = cpId;
+      renderAll();
+    }
+
+    function selectVehicle(id) {
+      selectedVehicleId = id;
+      renderTable();
+      renderDetailsPanel();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val;
+      renderTable();
+    }
+
+    function setScanDirection(dir) {
+      scanDirection = dir;
+      const btnIn = document.getElementById('btnDirIn');
+      const btnOut = document.getElementById('btnDirOut');
+      const procBtn = document.getElementById('btnProcessQr');
+
+      if (dir === 'IN') {
+        btnIn.className = 'dir-btn active-in';
+        btnOut.className = 'dir-btn';
+        procBtn.innerHTML = 'Scan IN &amp; Log QR Payload';
+      } else {
+        btnIn.className = 'dir-btn';
+        btnOut.className = 'dir-btn active-out';
+        procBtn.innerHTML = 'Scan OUT &amp; Log QR Payload';
+      }
+    }
+
+    // =========================================================================
+    // QR SCANNER MODAL
+    // =========================================================================
+    function openScanModal() {
+      document.getElementById('scanError').style.display = 'none';
+      document.getElementById('scanCheckpointSelect').value = activeCheckpoint;
+      setScanDirection('IN');
+      document.getElementById('scanModal').classList.add('open');
+    }
+
+    function closeScanModal() {
+      stopQrScanner();
+      document.getElementById('scanModal').classList.remove('open');
+    }
+
+    async function startQrScanner() {
+      const errBox = document.getElementById('scanError');
+      errBox.style.display = 'none';
+
+      if (typeof Html5Qrcode === 'undefined') {
+        errBox.textContent = 'QR library could not load. Use the JSON paste box below.';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      try {
+        if (!html5QrCode) {
+          html5QrCode = new Html5Qrcode('qr-reader');
+        }
+        if (isScanning) return;
+
+        await html5QrCode.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          (decodedText) => {
+            handleQrPayload(decodedText);
+          },
+          () => {}
+        );
+        isScanning = true;
+      } catch (err) {
+        errBox.textContent = 'Camera access unavailable. You can paste a QR JSON payload below to scan.';
+        errBox.style.display = 'block';
+      }
+    }
+
+    async function stopQrScanner() {
+      if (html5QrCode && isScanning) {
+        try {
+          await html5QrCode.stop();
+          await html5QrCode.clear();
+        } catch (e) {}
+        isScanning = false;
+      }
+      const reader = document.getElementById('qr-reader');
+      if (reader && !isScanning) {
+        reader.innerHTML = 'Camera stopped. Click "Start Camera" or paste QR JSON below.';
+      }
+    }
+
+    function processManualJson() {
+      const raw = document.getElementById('qrJsonInput').value.trim();
+      handleQrPayload(raw);
+    }
+
+    function getFormattedNow() {
+      const now = new Date();
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const d = String(now.getDate()).padStart(2, '0');
+      const m = months[now.getMonth()];
+      const y = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      return {
+        date: `${d} ${m} ${y}`,
+        shortTime: `${hh}:${mm} h`,
+        full: `${d} ${m} ${y}, ${hh}:${mm} h`
+      };
+    }
+
+    function handleQrPayload(rawText) {
+      const errBox = document.getElementById('scanError');
+      errBox.style.display = 'none';
+
+      let payload;
+      try {
+        payload = JSON.parse(rawText);
+      } catch (e) {
+        errBox.textContent = 'Invalid JSON QR payload. Expected format: {"ICV_NUMBER":"123123","DRIVER":"TEST","ICV_COMMANDER":"123","CG":"456","CT_PLATOON":"789"}';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      const icvId = String(payload.ICV_NUMBER || payload.TANK_ID || '').trim();
+      if (!icvId) {
+        errBox.textContent = 'QR payload is missing required field "ICV_NUMBER".';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      const cpId = document.getElementById('scanCheckpointSelect').value;
+      const cpMeta = CHECKPOINTS.find(c => c.id === cpId) || CHECKPOINTS[3];
+      const now = getFormattedNow();
+
+      const cgVal = payload.CG ? `CG ${String(payload.CG).replace(/^CG\s*/i, '')}` : 'CG 18';
+      const ctVal = payload.CT_PLATOON ? String(payload.CT_PLATOON) : 'CT Alpha';
+      const cmdVal = payload.ICV_COMMANDER ? String(payload.ICV_COMMANDER) : 'Unknown';
+      const drvVal = payload.DRIVER ? String(payload.DRIVER) : 'Unknown';
+
+      const statusText = scanDirection === 'OUT'
+        ? (cpMeta.isAlert ? 'Cleared / Out' : 'Exited / Out')
+        : (cpMeta.isAlert ? 'Under Repair' : cpMeta.statusWord);
+
+      let existing = vehicles.find(v => v.id === icvId);
+      if (existing) {
+        existing.cg = cgVal;
+        existing.ct = ctVal;
+        existing.tc = cmdVal;
+        existing.driver = drvVal;
+
+        const prevLog = existing.logs[cpId] || {};
+        if (scanDirection === 'OUT') {
+          existing.logs[cpId] = {
+            ...prevLog,
+            status: statusText,
+            time: prevLog.time || now.full,
+            shortTime: prevLog.shortTime || now.shortTime,
+            inTime: prevLog.inTime || prevLog.time || null,
+            inShortTime: prevLog.inShortTime || prevLog.shortTime || null,
+            outTime: now.full,
+            outShortTime: now.shortTime
+          };
+        } else {
+          existing.logs[cpId] = {
+            status: statusText,
+            time: now.full,
+            shortTime: now.shortTime,
+            inTime: now.full,
+            inShortTime: now.shortTime
+          };
+        }
+        existing.currentPos = cpId;
+        existing.lastScan = `${now.shortTime} (${cpMeta.label} ${scanDirection})`;
+      } else {
+        const logEntry = scanDirection === 'OUT'
+          ? { status: statusText, time: now.full, shortTime: now.shortTime, outTime: now.full, outShortTime: now.shortTime }
+          : { status: statusText, time: now.full, shortTime: now.shortTime, inTime: now.full, inShortTime: now.shortTime };
+
+        existing = {
+          id: icvId,
+          cg: cgVal,
+          ct: ctVal,
+          tp: '1 TP',
+          tc: cmdVal,
+          driver: drvVal,
+          unit: '45 Mech',
+          currentPos: cpId,
+          lastScan: `${now.shortTime} (${cpMeta.label} ${scanDirection})`,
+          logs: {
+            [cpId]: logEntry
+          }
+        };
+        vehicles.unshift(existing);
+      }
+
+      saveState();
+      activeCheckpoint = cpId;
+      selectedVehicleId = icvId;
+      closeScanModal();
+      renderAll();
+      showToast(`Scanned ${scanDirection}: ${icvId} → ${cpMeta.label} at ${now.shortTime}`);
+    }
+
+    // =========================================================================
+    // CSV EXPORT
+    // =========================================================================
+    function exportCSV() {
+      const cp = CHECKPOINTS.find(c => c.id === activeCheckpoint);
+      const list = getFilteredList();
+      const headers = ['S.No', 'CG', 'CT / Platoon', 'TP / PL', 'Tank / ICV ID', 'Commander', 'Driver', 'Unit', 'Status', 'IN Time', 'OUT Time'];
+      const rows = list.map((v, i) => {
+        const log = v.logs[activeCheckpoint] || {};
+        return [
+          i + 1, v.cg, v.ct, v.tp, v.id, v.tc, v.driver || '', v.unit,
+          log.status || '', log.inTime || log.time || '', log.outTime || ''
+        ];
+      });
+      const csv = [headers, ...rows]
+        .map(row => row.map(val => `"${String(val).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AIC_CG18_${cp.id.toUpperCase()}_List.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${list.length} records to CSV`);
+    }
+
+    // =========================================================================
+    // UTILITIES: CLOCK, TOAST & ESCAPING
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3400);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      document.getElementById('liveDate').textContent =
+        `${String(now.getDate()).padStart(2, '0')} ${months[now.getMonth()]} ${now.getFullYear()}`;
+      document.getElementById('liveTime').textContent =
+        `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} h`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    document.getElementById('scanModal').addEventListener('click', (e) => {
+      if (e.target.id === 'scanModal') closeScanModal();
+    });
+
+    updateClock();
+    setInterval(updateClock, 10000);
+    renderAll();
+  </script>
+</body>
+</html>
