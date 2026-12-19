@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AIC – ARMOURED INDUCTION CELL by CG 18</title>
-  <!-- html5-qrcode CDN for live camera QR scanning -->
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <!-- html5-qrcode (bundled locally, works without internet) -->
+  <script src="/vendor/html5-qrcode.min.js"></script>
   <style>
     /* =====================================================================
        DESIGN TOKENS & RESET (Zero external CSS dependencies)
@@ -1537,7 +1537,14 @@
       const code = getStoredCode();
       if (code) headers['x-access-code'] = code;
 
-      const res = await fetch(path, { ...opts, headers });
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      let res;
+      try {
+        res = await fetch(path, { ...opts, headers, signal: ctrl.signal });
+      } finally {
+        clearTimeout(timer);
+      }
 
       if (res.status === 401) {
         clearStoredCode();
@@ -1558,14 +1565,78 @@
       return { ok: res.ok, status: res.status, data };
     }
 
+    let netOnline = true;
+    let netText = '';
+
     function setNet(online, text) {
+      netOnline = online;
+      netText = text || '';
+      renderNet();
+    }
+
+    function renderNet() {
       const state = document.getElementById('netState');
       const sub = document.getElementById('netSub');
       const box = document.querySelector('.net-status');
       if (!state || !sub || !box) return;
-      state.textContent = online ? 'ON' : 'OFFLINE';
-      sub.textContent = online ? '(All Checkposts Connected)' : (text || '(Server unreachable – retrying)');
-      box.style.color = online ? '' : 'var(--red-soft)';
+      const pending = queue.length;
+      state.textContent = netOnline ? 'ON' : 'OFFLINE';
+      let txt = netOnline ? '(All Checkposts Connected)' : (netText || '(Server unreachable – retrying)');
+      if (pending) txt += ` • ${pending} scan pending`;
+      sub.textContent = txt;
+      box.style.color = netOnline && !pending ? '' : (netOnline ? 'var(--gold)' : 'var(--red-soft)');
+    }
+
+    // ---------------------------------------------------------------------
+    // Offline queue: a scan that cannot reach the server is kept on this phone
+    // and sent automatically (in the same order) as soon as the network is back.
+    // Every scan has a unique id, so a re-send can never be counted twice.
+    // ---------------------------------------------------------------------
+    const QUEUE_KEY = 'aic_scan_queue';
+    let queue = loadQueue();
+    let flushing = false;
+
+    function loadQueue() {
+      try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch (e) { return []; }
+    }
+    function saveQueue() {
+      try { localStorage.setItem(QUEUE_KEY, JSON.stringify(queue)); } catch (e) {}
+    }
+    function newScanId() {
+      try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+      return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+    }
+
+    async function flushQueue() {
+      if (flushing || !queue.length || authBlocked) return;
+      flushing = true;
+      const rejected = [];
+      let sent = 0;
+      try {
+        while (queue.length) {
+          const item = queue[0];
+          let r;
+          try {
+            r = await api('/api/scan', { method: 'POST', body: JSON.stringify({ ...item, clientNow: Date.now() }) });
+          } catch (e) {
+            break; // still offline: keep everything, try again later
+          }
+          if (authBlocked) break;
+          const permanent = r.ok || (r.status >= 400 && r.status < 500 && r.status !== 401 && r.status !== 429);
+          if (!permanent) break; // server busy/erroring: try again later
+          queue.shift();
+          saveQueue();
+          if (r.ok) sent++;
+          else rejected.push(`${item.icv} ${item.direction} @ ${item.cpLabel}: ${(r.data && r.data.error) || 'rejected'}`);
+        }
+      } finally {
+        flushing = false;
+        renderNet();
+      }
+      if (sent) { showToast(`${sent} saved scan${sent > 1 ? 's' : ''} sent to server`); refreshState(true); }
+      if (rejected.length) {
+        window.alert('Ye offline scans server ne reject kiye (count me nahi gaye):\n\n' + rejected.join('\n'));
+      }
     }
 
     function applyState(d) {
@@ -1952,10 +2023,33 @@
       if (key === lastRejected.key && Date.now() - lastRejected.at < 4000) return;
       scanBusy = true;
 
+      const item = {
+        scanId: newScanId(),
+        payload,
+        checkpoint: cpId,
+        direction: scanDirection,
+        clientTs: Date.now(),
+        icv: icvId,
+        cpLabel: cpMeta.label
+      };
+
+      // Older scans still waiting? Then this one must wait behind them (keeps the order).
+      if (queue.length) {
+        queue.push(item);
+        saveQueue();
+        lastRejected = { key, at: Date.now() };
+        renderNet();
+        closeScanModal();
+        showToast(`Saved on phone (${queue.length} pending): ${icvId} ${scanDirection} ${cpMeta.label}`);
+        scanBusy = false;
+        flushQueue();
+        return;
+      }
+
       try {
         const r = await api('/api/scan', {
           method: 'POST',
-          body: JSON.stringify({ payload, checkpoint: cpId, direction: scanDirection })
+          body: JSON.stringify({ ...item, clientNow: Date.now() })
         });
 
         if (!r.ok) {
@@ -1972,8 +2066,13 @@
         showToast((r.data && r.data.message ? r.data.message : `${icvId} ${scanDirection} ${cpMeta.label}`) +
                   (r.data && r.data.time ? ` at ${r.data.time.split(', ').pop()}` : ''));
       } catch (e) {
+        // No network (or timeout): keep the scan on this phone, it will be sent automatically.
+        queue.push(item);
+        saveQueue();
         lastRejected = { key, at: Date.now() };
-        showErr('Server unreachable. Scan NOT recorded – check network and scan again.');
+        renderNet();
+        closeScanModal();
+        showToast(`OFFLINE – saved on phone (${queue.length} pending): ${icvId} ${scanDirection} ${cpMeta.label}`);
       } finally {
         scanBusy = false;
       }
@@ -2050,11 +2149,13 @@
 
     // Live sync: first full load, then cheap version checks every 3 seconds
     // (all checkposts / devices see the same data).
-    refreshState(true);
-    setInterval(() => refreshState(false), 3000);
+    flushQueue().then(() => refreshState(true));
+    setInterval(() => { flushQueue(); refreshState(false); }, 3000);
+    window.addEventListener('online', () => { flushQueue(); refreshState(false); });
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) refreshState(false);
+      if (!document.hidden) { flushQueue(); refreshState(false); }
     });
+    renderNet();
   </script>
 </body>
 </html>
