@@ -705,6 +705,100 @@
       filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.7));
     }
 
+    .tank-photos {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tank-photo {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      padding: 0;
+      border: 1px solid #3d6336;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0a100a;
+      cursor: zoom-in;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .tank-photo:hover {
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    .tank-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tank-photo.front img {
+      object-position: 50% 42%;
+    }
+
+    .tank-photo .photo-cap {
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(6, 10, 6, 0.78);
+      border: 1px solid rgba(245, 197, 24, 0.5);
+      color: var(--gold-bright);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .photo-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px;
+      background: rgba(2, 5, 2, 0.92);
+      cursor: zoom-out;
+    }
+
+    .photo-modal.open {
+      display: flex;
+    }
+
+    .photo-modal img {
+      max-width: 94vw;
+      max-height: 84vh;
+      border-radius: 8px;
+      border: 1px solid var(--border-green-bright);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+    }
+
+    .photo-modal .photo-modal-cap {
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .photo-modal .photo-modal-hint {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
     .tank-tag {
       position: relative;
       z-index: 1;
@@ -1355,34 +1449,16 @@
 
         <div class="details-top-grid">
           <div class="tank-visual-card">
-            <svg viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <ellipse cx="110" cy="105" rx="88" ry="8" fill="rgba(0,0,0,0.58)"/>
-              <rect x="28" y="68" width="164" height="32" rx="10" fill="#182017" stroke="#536b4f" stroke-width="2"/>
-              <rect x="34" y="74" width="152" height="20" rx="6" fill="#0f150f"/>
-              <g fill="#3e543a" stroke="#769471" stroke-width="1.5">
-                <circle cx="48" cy="84" r="8"/><circle cx="72" cy="84" r="8"/><circle cx="96" cy="84" r="8"/>
-                <circle cx="120" cy="84" r="8"/><circle cx="144" cy="84" r="8"/><circle cx="168" cy="84" r="8"/>
-              </g>
-              <g fill="#1c271b">
-                <circle cx="48" cy="84" r="2.5"/><circle cx="72" cy="84" r="2.5"/><circle cx="96" cy="84" r="2.5"/>
-                <circle cx="120" cy="84" r="2.5"/><circle cx="144" cy="84" r="2.5"/><circle cx="168" cy="84" r="2.5"/>
-              </g>
-              <path d="M22 68L42 46H178L198 68V74H22V68Z" fill="#465e41" stroke="#85a67f" stroke-width="1.5"/>
-              <path d="M42 46H178L188 58H32L42 46Z" fill="#5c7856"/>
-              <rect x="46" y="60" width="22" height="9" rx="1" fill="#3a4f36" stroke="#73916e"/>
-              <rect x="74" y="60" width="22" height="9" rx="1" fill="#3a4f36" stroke="#73916e"/>
-              <rect x="102" y="60" width="22" height="9" rx="1" fill="#3a4f36" stroke="#73916e"/>
-              <rect x="130" y="60" width="22" height="9" rx="1" fill="#3a4f36" stroke="#73916e"/>
-              <rect x="158" y="60" width="22" height="9" rx="1" fill="#3a4f36" stroke="#73916e"/>
-              <path d="M68 46L82 24H142L156 46H68Z" fill="#54704f" stroke="#9ec297" stroke-width="1.5"/>
-              <rect x="86" y="18" width="20" height="6" rx="1.5" fill="#40573c" stroke="#82a37c"/>
-              <rect x="118" y="19" width="18" height="5" rx="1" fill="#40573c" stroke="#82a37c"/>
-              <path d="M138 30L208 18L209 23L138 36Z" fill="#6b8a65" stroke="#a6cca0" stroke-width="1"/>
-              <rect x="166" y="24" width="12" height="8" rx="1" transform="rotate(-10 166 24)" fill="#4a6346" stroke="#95bd8f"/>
-              <line x1="78" y1="24" x2="72" y2="5" stroke="#b6d4b0" stroke-width="1.3"/>
-              <circle cx="32" cy="63" r="2.2" fill="#f5c518"/>
-              <circle cx="188" cy="63" r="2.2" fill="#f5c518"/>
-            </svg>
+            <div class="tank-photos">
+              <button type="button" class="tank-photo" onclick="openPhoto('/img/tank-side.jpg', 'Side view')" aria-label="Tank side view - tap to enlarge">
+                <img src="/img/tank-side.jpg" alt="Tank side view" loading="lazy" decoding="async" />
+                <span class="photo-cap">Side view</span>
+              </button>
+              <button type="button" class="tank-photo front" onclick="openPhoto('/img/tank-front.jpg', 'Front view')" aria-label="Tank front view - tap to enlarge">
+                <img src="/img/tank-front.jpg" alt="Tank front view" loading="lazy" decoding="async" />
+                <span class="photo-cap">Front view</span>
+              </button>
+            </div>
             <span class="tank-tag" id="detailTankTag">T-423 • INSIDE AVWA</span>
           </div>
 
@@ -1479,6 +1555,13 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- Tank photo viewer -->
+  <div id="photoModal" class="photo-modal" role="dialog" aria-modal="true" aria-label="Tank photo" onclick="closePhoto()">
+    <img id="photoModalImg" src="" alt="Tank photo" />
+    <div class="photo-modal-cap" id="photoModalCap"></div>
+    <div class="photo-modal-hint">Band karne ke liye kahin bhi tap karo</div>
   </div>
 
   <!-- Confirmation Toast -->
@@ -2077,6 +2160,19 @@
         scanBusy = false;
       }
     }
+
+    // =========================================================================
+    // TANK PHOTO VIEWER
+    // =========================================================================
+    function openPhoto(src, caption) {
+      document.getElementById('photoModalImg').src = src;
+      document.getElementById('photoModalCap').textContent = caption || '';
+      document.getElementById('photoModal').classList.add('open');
+    }
+    function closePhoto() {
+      document.getElementById('photoModal').classList.remove('open');
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePhoto(); });
 
     // =========================================================================
     // CSV EXPORT
