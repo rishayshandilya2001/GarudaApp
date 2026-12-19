@@ -2,8 +2,12 @@ AIC DASHBOARD - LAPTOP VERSION (internet ke bina, WiMAX pe chalta hai)
 ======================================================================
 
 JAANE SE PEHLE (ghar / internet pe, ek baar)
- 1. Is zip ko laptop pe Desktop pe "Extract All" karo. (Zip ke andar se mat chalana!)
- 2. start.bat pe double-click karo. Black window khulegi.
+ 1. Pehli zip (AIC-Local-1of2.zip) ko Desktop pe "Extract All" karo. (Zip ke andar se mat chalana!)
+    Isse "AIC-Local" folder banega.
+ 1b. Doosri zip (AIC-Local-2of2.zip) kholo, usme se  node.part2  file nikaalo aur
+    AIC-Local\node  folder ke andar copy-paste kar do. (Bas ek file.)
+ 2. start.bat pe double-click karo. Black window khulegi. (Pehli baar wo node.part1 + node.part2
+    ko apne aap jod dega.)
  3. Windows Firewall ka popup aaye to "Allow access" dabao, aur DONO tick rakho
     (Private aur Public). Ye bahut zaroori hai, warna phones laptop tak nahi pahunchenge.
  4. Window me "AIC DASHBOARD SERVER CHALU HAI" aur ek address dikhega, jaise:
